@@ -45,6 +45,18 @@ jobs:
       working-directory: ./iac_eks
       run: terraform validate
     
+    - name: Terraform Format Check
+      working-directory: ./iac_eks
+      run: terraform fmt -check -recursive
+      continue-on-error: true
+      
+    - name: Security Scan with Checkov
+      uses: bridgecrewio/checkov-action@master
+      with:
+        directory: ./iac_eks
+        framework: terraform
+        soft_fail: true
+    
     - name: Terraform Plan
       working-directory: ./iac_eks
       run: terraform plan -out=tfplan

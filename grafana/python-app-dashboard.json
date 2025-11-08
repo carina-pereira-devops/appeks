@@ -1,157 +1,163 @@
 {
   "dashboard": {
     "id": null,
-    "title": "Python Application Metrics",
-    "tags": [
-      "python",
-      "prometheus",
-      "application"
-    ],
+    "title": "Python Application Metrics - EKS Observability",
+    "tags": ["python", "prometheus", "application", "eks"],
     "style": "dark",
     "timezone": "browser",
     "panels": [
       {
         "id": 1,
-        "title": "Request Rate",
-        "type": "graph",
+        "title": "Request Rate (req/sec)",
+        "type": "stat",
         "targets": [
           {
-            "expr": "rate(app_requests_total[5m])",
-            "legendFormat": "{{method}} {{endpoint}}"
+            "expr": "sum(rate(app_requests_total[5m]))",
+            "legendFormat": "Total RPS"
           }
         ],
-        "xAxis": {
-          "show": true
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": null},
+                {"color": "yellow", "value": 10},
+                {"color": "red", "value": 50}
+              ]
+            },
+            "unit": "reqps"
+          }
         },
-        "yAxes": [
-          {
-            "label": "requests/sec",
-            "show": true
-          }
-        ],
-        "gridPos": {
-          "h": 9,
-          "w": 12,
-          "x": 0,
-          "y": 0
-        }
+        "gridPos": {"h": 8, "w": 6, "x": 0, "y": 0}
       },
       {
         "id": 2,
-        "title": "Request Duration",
-        "type": "graph",
+        "title": "Success Rate (%)",
+        "type": "stat",
         "targets": [
           {
-            "expr": "histogram_quantile(0.95, rate(app_request_duration_seconds_bucket[5m]))",
-            "legendFormat": "95th percentile"
-          },
-          {
-            "expr": "histogram_quantile(0.50, rate(app_request_duration_seconds_bucket[5m]))",
-            "legendFormat": "50th percentile"
+            "expr": "(sum(rate(app_requests_total{status=\"200\"}[5m])) / sum(rate(app_requests_total[5m]))) * 100",
+            "legendFormat": "Success Rate"
           }
         ],
-        "xAxis": {
-          "show": true
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": null},
+                {"color": "yellow", "value": 95},
+                {"color": "green", "value": 99}
+              ]
+            },
+            "unit": "percent",
+            "min": 0,
+            "max": 100
+          }
         },
-        "yAxes": [
-          {
-            "label": "seconds",
-            "show": true
-          }
-        ],
-        "gridPos": {
-          "h": 9,
-          "w": 12,
-          "x": 12,
-          "y": 0
-        }
+        "gridPos": {"h": 8, "w": 6, "x": 6, "y": 0}
       },
       {
         "id": 3,
-        "title": "Total Comments by Content ID",
-        "type": "graph",
+        "title": "Response Time P95 (ms)",
+        "type": "stat",
         "targets": [
           {
-            "expr": "app_comments_total",
-            "legendFormat": "Content ID {{content_id}}"
+            "expr": "histogram_quantile(0.95, rate(app_request_duration_seconds_bucket[5m])) * 1000",
+            "legendFormat": "P95 Latency"
           }
         ],
-        "xAxis": {
-          "show": true
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": null},
+                {"color": "yellow", "value": 500},
+                {"color": "red", "value": 1000}
+              ]
+            },
+            "unit": "ms"
+          }
         },
-        "yAxes": [
-          {
-            "label": "comments",
-            "show": true
-          }
-        ],
-        "gridPos": {
-          "h": 9,
-          "w": 12,
-          "x": 0,
-          "y": 9
-        }
+        "gridPos": {"h": 8, "w": 6, "x": 12, "y": 0}
       },
       {
         "id": 4,
         "title": "Active Connections",
         "type": "stat",
         "targets": [
-          {
-            "expr": "app_active_connections"
-          }
+          {"expr": "app_active_connections", "legendFormat": "Connections"}
         ],
-        "gridPos": {
-          "h": 9,
-          "w": 12,
-          "x": 12,
-          "y": 9
-        }
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "palette-classic"},
+            "unit": "short"
+          }
+        },
+        "gridPos": {"h": 8, "w": 6, "x": 18, "y": 0}
       },
       {
         "id": 5,
-        "title": "Error Rate",
-        "type": "graph",
+        "title": "Request Rate by Endpoint",
+        "type": "timeseries",
         "targets": [
           {
-            "expr": "rate(app_requests_total{status!=\"200\"}[5m])",
-            "legendFormat": "{{status}} errors"
+            "expr": "sum by (endpoint, method) (rate(app_requests_total[5m]))",
+            "legendFormat": "{{method}} {{endpoint}}"
           }
         ],
-        "xAxis": {
-          "show": true
-        },
-        "yAxes": [
+        "gridPos": {"h": 9, "w": 12, "x": 0, "y": 8}
+      },
+      {
+        "id": 6,
+        "title": "Response Time Percentiles",
+        "type": "timeseries",
+        "targets": [
           {
-            "label": "errors/sec",
-            "show": true
+            "expr": "histogram_quantile(0.95, rate(app_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "P95"
+          },
+          {
+            "expr": "histogram_quantile(0.90, rate(app_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "P90"
+          },
+          {
+            "expr": "histogram_quantile(0.50, rate(app_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "P50"
           }
         ],
-        "gridPos": {
-          "h": 9,
-          "w": 24,
-          "x": 0,
-          "y": 18
-        }
+        "gridPos": {"h": 9, "w": 12, "x": 12, "y": 8}
+      },
+      {
+        "id": 7,
+        "title": "Comments by Content ID",
+        "type": "timeseries",
+        "targets": [
+          {
+            "expr": "app_comments_total",
+            "legendFormat": "Content {{content_id}}"
+          }
+        ],
+        "gridPos": {"h": 9, "w": 12, "x": 0, "y": 17}
+      },
+      {
+        "id": 8,
+        "title": "Error Rate by Status",
+        "type": "timeseries",
+        "targets": [
+          {
+            "expr": "sum by (status) (rate(app_requests_total{status!=\"200\"}[5m]))",
+            "legendFormat": "Status {{status}}"
+          }
+        ],
+        "gridPos": {"h": 9, "w": 12, "x": 12, "y": 17}
       }
     ],
-    "time": {
-      "from": "now-1h",
-      "to": "now"
-    },
+    "time": {"from": "now-1h", "to": "now"},
     "timepicker": {
-      "refresh_intervals": [
-        "5s",
-        "10s",
-        "30s",
-        "1m",
-        "5m",
-        "15m",
-        "30m",
-        "1h",
-        "2h",
-        "1d"
-      ]
+      "refresh_intervals": ["5s", "10s", "30s", "1m", "5m", "15m", "30m", "1h", "2h", "1d"]
     },
     "refresh": "10s",
     "version": 1
