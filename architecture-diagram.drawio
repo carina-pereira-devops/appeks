@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mxfile host="app.diagrams.net" modified="2025-11-08T00:00:00.000Z" agent="5.0" version="24.7.17" etag="draw.io" type="device">
   <diagram id="eks-architecture" name="EKS Architecture">
-    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="827" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -153,34 +153,170 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         
-        <!-- Labels and Annotations -->
-        <mxCell id="label-observability" value="Observability Stack&#xa;(Prometheus + Grafana + AlertManager)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="300" y="540" width="200" height="40" as="geometry" />
+        <!-- Title -->
+        <mxCell id="title" value="EKS com Observabilidade - Arquitetura AWS" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="400" y="10" width="400" height="30" as="geometry" />
         </mxCell>
         
-        <mxCell id="label-app" value="Application Layer&#xa;(Python API with Metrics)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="150" y="360" width="180" height="40" as="geometry" />
+        <!-- Legend Box -->
+        <mxCell id="legend-box" value="" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#666666;fillColor=#f5f5f5;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1140" y="80" width="280" height="620" as="geometry" />
         </mxCell>
         
-        <mxCell id="label-network" value="Network Layer&#xa;(Load Balancing + Internet Access)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="480" y="320" width="220" height="40" as="geometry" />
+        <!-- Legend Title -->
+        <mxCell id="legend-title" value="LEGENDA" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=16;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="90" width="160" height="30" as="geometry" />
         </mxCell>
         
-        <!-- Ports Labels -->
-        <mxCell id="port-8000" value="Port 8000&#xa;API" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
-          <mxGeometry x="200" y="460" width="60" height="30" as="geometry" />
+        <!-- Legend - AWS Services -->
+        <mxCell id="legend-aws-title" value="SERVIÇOS AWS" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1;fontColor=#147EBA;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="130" width="120" height="20" as="geometry" />
         </mxCell>
         
-        <mxCell id="port-7000" value="Port 7000&#xa;Metrics" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
-          <mxGeometry x="260" y="460" width="60" height="30" as="geometry" />
+        <!-- EKS Icon Legend -->
+        <mxCell id="legend-eks-icon" value="" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;gradientColor=#F78E04;gradientDirection=north;fillColor=#D05C17;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.eks;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="155" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-eks-text" value="Amazon EKS" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="155" width="80" height="24" as="geometry" />
         </mxCell>
         
-        <mxCell id="port-9090" value="Port 9090&#xa;Prometheus" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
-          <mxGeometry x="300" y="540" width="80" height="30" as="geometry" />
+        <!-- EC2 Icon Legend -->
+        <mxCell id="legend-ec2-icon" value="" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=white;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="185" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-ec2-text" value="EC2 Worker Nodes" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="185" width="100" height="24" as="geometry" />
         </mxCell>
         
-        <mxCell id="port-3000" value="Port 3000&#xa;Grafana" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
-          <mxGeometry x="420" y="540" width="80" height="30" as="geometry" />
+        <!-- ALB Icon Legend -->
+        <mxCell id="legend-alb-icon" value="" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=white;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.application_load_balancer;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="215" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-alb-text" value="Application Load Balancer" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="215" width="120" height="24" as="geometry" />
+        </mxCell>
+        
+        <!-- ECR Icon Legend -->
+        <mxCell id="legend-ecr-icon" value="" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=white;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecr;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="245" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-ecr-text" value="Amazon ECR" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="245" width="80" height="24" as="geometry" />
+        </mxCell>
+        
+        <!-- NAT Gateway Icon Legend -->
+        <mxCell id="legend-nat-icon" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.nat_gateway;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="275" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-nat-text" value="NAT Gateway" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="275" width="80" height="24" as="geometry" />
+        </mxCell>
+        
+        <!-- Internet Gateway Icon Legend -->
+        <mxCell id="legend-igw-icon" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.internet_gateway;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="305" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-igw-text" value="Internet Gateway" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="305" width="90" height="24" as="geometry" />
+        </mxCell>
+        
+        <!-- Legend - Kubernetes -->
+        <mxCell id="legend-k8s-title" value="KUBERNETES" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1;fontColor=#147EBA;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="345" width="120" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Kubernetes Pod Icon Legend -->
+        <mxCell id="legend-pod-icon" value="" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=12;image=img/lib/azure2/containers/Kubernetes_Services.svg;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="370" width="24" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-pod-text" value="Kubernetes Pods" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="370" width="90" height="21" as="geometry" />
+        </mxCell>
+        
+        <!-- Legend - CI/CD -->
+        <mxCell id="legend-cicd-title" value="CI/CD" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1;fontColor=#147EBA;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="405" width="120" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- GitHub Actions Icon Legend -->
+        <mxCell id="legend-github-icon" value="" style="image;html=1;image=img/lib/clip_art/computers/Software_128x128.png" vertex="1" parent="1">
+          <mxGeometry x="1160" y="430" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-github-text" value="GitHub Actions" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="430" width="90" height="24" as="geometry" />
+        </mxCell>
+        
+        <!-- User Icon Legend -->
+        <mxCell id="legend-user-icon" value="" style="image;html=1;image=img/lib/clip_art/people/Suit_Man_128x128.png" vertex="1" parent="1">
+          <mxGeometry x="1160" y="460" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-user-text" value="Developer/User" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="460" width="90" height="24" as="geometry" />
+        </mxCell>
+        
+        <!-- Legend - Ports & Connections -->
+        <mxCell id="legend-ports-title" value="PORTAS & CONEXÕES" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1;fontColor=#147EBA;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="500" width="140" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Port 8000 -->
+        <mxCell id="legend-port-8000" value="8000 - API Python" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#D05C17;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="525" width="110" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Port 7000 -->
+        <mxCell id="legend-port-7000" value="7000 - Métricas" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#D05C17;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="545" width="100" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Port 9090 -->
+        <mxCell id="legend-port-9090" value="9090 - Prometheus" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#D05C17;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="565" width="110" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Port 3000 -->
+        <mxCell id="legend-port-3000" value="3000 - Grafana" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#D05C17;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="585" width="100" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Connection Types -->
+        <mxCell id="legend-connection-solid" value="" style="endArrow=classic;html=1;rounded=0;strokeColor=#666666;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="1160" y="620" as="sourcePoint" />
+            <mxPoint x="1200" y="620" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-connection-solid-text" value="Tráfego HTTP/HTTPS" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="610" width="120" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="legend-connection-dashed" value="" style="endArrow=classic;html=1;rounded=0;strokeColor=#666666;strokeWidth=2;dashed=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="1160" y="645" as="sourcePoint" />
+            <mxPoint x="1200" y="645" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-connection-dashed-text" value="Coleta de Métricas" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="635" width="120" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Network Zones Labels -->
+        <mxCell id="label-public-zone" value="ZONA PÚBLICA" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1;fontColor=#7AA116;" vertex="1" parent="1">
+          <mxGeometry x="360" y="180" width="120" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="label-private-zone" value="ZONA PRIVADA" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1;fontColor=#147EBA;" vertex="1" parent="1">
+          <mxGeometry x="420" y="320" width="120" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Application Components Labels -->
+        <mxCell id="label-observability" value="OBSERVABILIDADE" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=1;fontColor=#D05C17;" vertex="1" parent="1">
+          <mxGeometry x="380" y="580" width="120" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="label-app-api" value="API PYTHON" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=1;fontColor=#D05C17;" vertex="1" parent="1">
+          <mxGeometry x="202" y="360" width="80" height="20" as="geometry" />
         </mxCell>
         
       </root>
