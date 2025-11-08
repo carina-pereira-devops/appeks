@@ -1,25 +1,60 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: python
-  namespace: default
+  name: python-app
+  namespace: app
   labels:
-    app: python
+    app: python-app
+    version: v1
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
-      app: python
+      app: python-app
   template:
     metadata:
       labels:
-        app: python
+        app: python-app
+        version: v1
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "7000"
+        prometheus.io/path: "/metrics"
     spec:
       containers:
-      - name: python
-        image: 535002861869.dkr.ecr.us-east-1.amazonaws.com/dvps:20250701183848
-#        ports:
-#        - containerPort: 8000
+      - name: python-app
+        image: 535002861869.dkr.ecr.us-east-1.amazonaws.com/dvps:latest
+        ports:
+        - containerPort: 8000
+          name: http
+          protocol: TCP
+        - containerPort: 7000
+          name: metrics
+          protocol: TCP
+        env:
+        - name: PORT
+          value: "8000"
+        - name: METRICS_PORT
+          value: "7000"
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
 
 ---
 
@@ -27,20 +62,28 @@ apiVersion: v1
 kind: Service
 metadata:
   name: python-service
-  namespace: default
+  namespace: app
+  labels:
+    app: python-app
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "7000"
+    prometheus.io/path: "/metrics"
 spec:
-  type:  LoadBalancer
+  type: LoadBalancer
   selector:
-    app: python
+    app: python-app
   ports:
     - protocol: TCP
       port: 8000
-      targetPort: 8000 # porta da aplicação
-      name: app
+      targetPort: 8000
+      name: http
     - protocol: TCP
       port: 7000
-      targetPort: 7000 # porta para a coleta de métricas
+      targetPort: 7000
       name: metrics
+
+
 
 
 

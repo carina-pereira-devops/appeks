@@ -1,30 +1,369 @@
-# Laboratório - Aplicação
+# EKS com Observabilidade - Terraform + Prometheus + Grafana
 
-O mesmo consiste em uma aplicação em Python, com dois endpoints, nas respectivas portas:
+Este projeto implementa um cluster Amazon EKS completo com observabilidade utilizando Terraform, incluindo uma aplicação Python de exemplo com métricas do Prometheus e dashboards do Grafana.
 
-1 - Porta 8000/tcp
+## Arquitetura
 
-Aplicação que recebe comentários em texto. Como a mesma não está disponibilizada através de um frontend as requisições serão feitas diretamente a API.
+- **Cluster EKS**: Cluster Kubernetes gerenciado na AWS
+- **Observabilidade**: Stack Prometheus + Grafana + AlertManager
+- **Aplicação**: API Python Flask com métricas customizadas
+- **CI/CD**: GitHub Actions para build e deploy automatizado
+- **Load Balancer**: AWS Application Load Balancer Controller
 
-Exemplos de uso:
+## Aplicação Python
+
+A aplicação consiste em uma API em Python com dois endpoints principais:
+
+### Porta 8000/tcp - API de Comentários
+
+Aplicação que recebe comentários em texto via API REST.
+
+Endpoints disponíveis:
+- `GET /` - Health check
+- `POST /api/comment/new` - Criar novo comentário
+- `GET /api/comment/list/<content_id>` - Listar comentários por ID
+
+### Porta 7000/tcp - Métricas do Prometheus
+
+Endpoint dedicado para coleta de métricas pela stack de observabilidade.
+
+Métricas disponíveis:
+- `app_requests_total` - Total de requisições por método/endpoint/status
+- `app_request_duration_seconds` - Duração das requisições
+- `app_comments_total` - Total de comentários por content_id
+- `app_active_connections` - Conexões ativas
+
+## Pré-requisitos
+
+1. **AWS CLI** configurado com credenciais válidas
+2. **Terraform** >= 1.5.7
+3. **kubectl** para interação com Kubernetes
+4. **Docker** para build local (opcional)
+5. **Git** para versionamento
+
+## Configuração Inicial
+
+### 1. Configurar AWS CLI
+
+```bash
+aws configure
+# Inserir AWS_ACCESS_KEY_ID
+# Inserir AWS_SECRET_ACCESS_KEY
+# Região: us-east-1
+```
+
+### 2. Clonar o Repositório
+
+```bash
+git clone https://github.com/carina-pereira-devops/appeks.git
+cd appeks
+```
+
+### 3. Configurar Variáveis do Terraform
+
+Editar o arquivo `iac_eks/terraform.tfvars`:
+
+```hcl
+# Substituir pelos seus valores
+project_name = "ekspp"
+cidr_block   = "10.0.0.0/16"
+tags = {
+  Environment = "production"
+  Project     = "ekspp"
+  Owner       = "devops-team"
+}
+```
+
+## Deploy da Infraestrutura
+
+### 1. Inicializar Terraform
+
+```bash
+cd iac_eks
+terraform init
+terraform validate
+```
+
+### 2. Planejar Deploy
+
+```bash
+terraform plan -out=tfplan
+```
+
+### 3. Aplicar Infraestrutura
+
+```bash
+terraform apply tfplan
+```
+
+### 4. Configurar kubectl
+
+```bash
+aws eks update-kubeconfig --name ekspp-cluster --region us-east-1
+kubectl get nodes
+```
+
+## Deploy da Aplicação
+
+### 1. Build e Push da Imagem (Manual)
+
+```bash
+# Login no ECR
+aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin <account-id>.dkr.ecr.us-east-1.amazonaws.com
+
+# Build da imagem
+docker build -t <account-id>.dkr.ecr.us-east-1.amazonaws.com/dvps:latest .
+
+# Push para ECR
+docker push <account-id>.dkr.ecr.us-east-1.amazonaws.com/dvps:latest
+```
+
+### 2. Deploy no Kubernetes
+
+```bash
+# Aplicar manifests da aplicação
+kubectl apply -f infra_artefatos/app/app.yaml
+kubectl apply -f infra_artefatos/app/servicemonitor.yaml
+
+# Verificar status
+kubectl get pods -n app
+kubectl get services -n app
+```
+
+## CI/CD com GitHub Actions
+
+### 1. Configurar Secrets no GitHub
+
+No repositório GitHub, adicionar os seguintes secrets:
+- `AWS_ACCESS_KEY_ID`
+- `AWS_SECRET_ACCESS_KEY`
+
+### 2. Deploy Automático
+
+O pipeline é executado automaticamente:
+- **Push em branches**: Executa testes
+- **Push na main**: Build, push da imagem e deploy
+- **Commit com `[deploy-infra]`**: Deploy da infraestrutura
+
+### 3. Deploy Manual da Infraestrutura
+
+Via GitHub Actions > Infrastructure > Run workflow
+
+## Exemplos de Uso
+
+### 1. Obter Endpoints dos Serviços
+
+```bash
+# Obter endpoint da aplicação
+kubectl get svc -n app python-service
+
+# Obter endpoints do Prometheus e Grafana
+kubectl get svc -n observability
+```
+
+### 2. Testar a API de Comentários
+
+```bash
+# Substituir <LOAD_BALANCER_URL> pelo endpoint obtido acima
+export API_URL=<LOAD_BALANCER_URL>:8000
+
+# Health check
+curl -v $API_URL/
+
+# Criar comentários - matéria 1
+curl -sv $API_URL/api/comment/new -X POST -H 'Content-Type: application/json' -d '{"email":"alice@example.com","comment":"first post!","content_id":1}'
+curl -sv $API_URL/api/comment/new -X POST -H 'Content-Type: application/json' -d '{"email":"alice@example.com","comment":"ok, now I am gonna say something more useful","content_id":1}'
+curl -sv $API_URL/api/comment/new -X POST -H 'Content-Type: application/json' -d '{"email":"bob@example.com","comment":"I agree","content_id":1}'
+
+# Criar comentários - matéria 2
+curl -sv $API_URL/api/comment/new -X POST -H 'Content-Type: application/json' -d '{"email":"bob@example.com","comment":"I guess this is a good thing","content_id":2}'
+curl -sv $API_URL/api/comment/new -X POST -H 'Content-Type: application/json' -d '{"email":"charlie@example.com","comment":"Indeed, dear Bob, I believe so as well","content_id":2}'
+curl -sv $API_URL/api/comment/new -X POST -H 'Content-Type: application/json' -d '{"email":"eve@example.com","comment":"Nah, you both are wrong","content_id":2}'
+
+# Listar comentários
+curl -sv $API_URL/api/comment/list/1
+curl -sv $API_URL/api/comment/list/2
+```
+
+### 3. Acessar Métricas do Prometheus
+
+```bash
+# Métricas da aplicação
+curl -v <LOAD_BALANCER_URL>:7000/metrics
+
+# Acessar interface web do Prometheus
+# http://<PROMETHEUS_LOAD_BALANCER>:9090
+```
+
+### 4. Acessar Grafana
+
+```bash
+# Obter senha do admin (se não definida manualmente)
+kubectl get secret -n observability prometheus-stack-grafana -o jsonpath="{.data.admin-password}" | base64 -d
+
+# Acessar interface web
+# http://<GRAFANA_LOAD_BALANCER>:3000
+# Usuário: admin
+# Senha: admin123 (ou a obtida acima)
+```
+
+## Observabilidade e Monitoramento
+
+### Dashboards Disponíveis no Grafana
+
+1. **Python Application Metrics**
+   - Métricas customizadas da aplicação
+   - Requisições por endpoint
+   - Duração das requisições
+   - Total de comentários
+
+2. **Kubernetes Cluster Overview**
+   - Métricas dos nodes
+   - Utilização de CPU/Memória
+   - Status dos pods
+
+3. **Node Exporter Metrics**
+   - Métricas detalhadas dos nodes
+   - Sistema operacional
+   - Hardware
+
+### Alerts Configurados
+
+- **High Memory Usage**: Alerta quando uso de memória > 80%
+- **Pod Restart**: Alerta quando pods reiniciam frequentemente
+- **API Error Rate**: Alerta quando taxa de erro > 5%
+
+## Estrutura do Projeto
 
 ```
-# matéria 1
-curl -sv localhost:8000/api/comment/new -X POST -H 'Content-Type: application/json' -d '{"email":"alice@example.com","comment":"first post!","content_id":1}'
-curl -sv localhost:8000/api/comment/new -X POST -H 'Content-Type: application/json' -d '{"email":"alice@example.com","comment":"ok, now I am gonna say something more useful","content_id":1}'
-curl -sv localhost:8000/api/comment/new -X POST -H 'Content-Type: application/json' -d '{"email":"bob@example.com","comment":"I agree","content_id":1}'
-
-# matéria 2
-curl -sv localhost:8000/api/comment/new -X POST -H 'Content-Type: application/json' -d '{"email":"bob@example.com","comment":"I guess this is a good thing","content_id":2}'
-curl -sv localhost:8000/api/comment/new -X POST -H 'Content-Type: application/json' -d '{"email":"charlie@example.com","comment":"Indeed, dear Bob, I believe so as well","content_id":2}'
-curl -sv localhost:8000/api/comment/new -X POST -H 'Content-Type: application/json' -d '{"email":"eve@example.com","comment":"Nah, you both are wrong","content_id":2}'
-
-# listagem matéria 1
-curl -sv localhost:8000/api/comment/list/1
-
-# listagem matéria 2
-curl -sv localhost:8000/api/comment/list/2
+├── .github/workflows/          # Pipelines CI/CD
+│   ├── ci-cd.yml              # Pipeline principal
+│   └── infrastructure.yml     # Deploy de infraestrutura
+├── codigo_fonte/              # Código da aplicação Python
+│   └── api.py                # API Flask principal
+├── iac_eks/                  # Infraestrutura como Código
+│   ├── modules/              # Módulos Terraform
+│   │   ├── aws-load-balancer-controller/
+│   │   ├── cluster/          # Configuração do cluster EKS
+│   │   ├── managed-node-group/
+│   │   ├── network/          # VPC, subnets, etc.
+│   │   └── prometheus/       # Stack de observabilidade
+│   ├── modules.tf           # Definição dos módulos
+│   ├── provider.tf          # Providers do Terraform
+│   ├── terraform.tfvars     # Variáveis do Terraform
+│   └── variables.tf         # Definição das variáveis
+├── infra_artefatos/         # Manifests Kubernetes
+│   └── app/                 # Aplicação
+│       ├── app.yaml        # Deployment e Service
+│       └── servicemonitor.yaml
+├── tests/                   # Testes automatizados
+│   └── test_api.py         # Testes da API
+├── Dockerfile              # Container da aplicação
+├── requirements.txt        # Dependências Python
+└── README.md              # Este arquivo
 ```
+
+## Troubleshooting
+
+### Problemas Comuns
+
+1. **Pods não iniciam**
+   ```bash
+   kubectl describe pods -n app
+   kubectl logs -n app <pod-name>
+   ```
+
+2. **Métricas não aparecem no Prometheus**
+   ```bash
+   # Verificar ServiceMonitor
+   kubectl get servicemonitor -n app
+   
+   # Verificar targets no Prometheus
+   # Acessar: http://<prometheus-url>:9090/targets
+   ```
+
+3. **Load Balancer não responde**
+   ```bash
+   # Verificar security groups
+   # Verificar se portas estão abertas: 8000, 7000, 9090, 3000
+   ```
+
+4. **Erro de autenticação no EKS**
+   ```bash
+   aws eks update-kubeconfig --name ekspp-cluster --region us-east-1
+   kubectl auth can-i get pods --all-namespaces
+   ```
+
+### Logs Importantes
+
+```bash
+# Logs da aplicação
+kubectl logs -f -n app deployment/python-app
+
+# Logs do Prometheus
+kubectl logs -f -n observability prometheus-prometheus-stack-kube-prom-prometheus-0
+
+# Logs do Grafana  
+kubectl logs -f -n observability deployment/prometheus-stack-grafana
+```
+
+## Limpeza de Recursos
+
+### 1. Remover Aplicação
+
+```bash
+kubectl delete -f infra_artefatos/app/
+```
+
+### 2. Destruir Infraestrutura
+
+```bash
+cd iac_eks
+terraform destroy -auto-approve
+```
+
+### 3. Limpar ECR (opcional)
+
+```bash
+aws ecr delete-repository --repository-name dvps --force --region us-east-1
+```
+
+## Custos Estimados
+
+### Recursos Principais
+- **EKS Control Plane**: ~$73/mês
+- **EC2 Instances (t3.medium x3)**: ~$95/mês  
+- **Application Load Balancers**: ~$25/mês
+- **EBS Volumes**: ~$10/mês
+
+**Total estimado**: ~$203/mês (us-east-1)
+
+### Otimização de Custos
+- Usar instâncias Spot para nodes de desenvolvimento
+- Configurar auto-scaling baseado em métricas
+- Usar managed node groups com tamanhos apropriados
+
+## Contribuição
+
+1. Fork o projeto
+2. Crie uma branch para sua feature (`git checkout -b feature/nova-feature`)
+3. Commit suas mudanças (`git commit -am 'Adiciona nova feature'`)
+4. Push para a branch (`git push origin feature/nova-feature`)
+5. Abra um Pull Request
+
+## Licença
+
+Este projeto está sob a licença MIT. Veja o arquivo LICENSE para mais detalhes.
+
+## Contato
+
+- **Autor**: Carina Pereira
+- **Email**: carina.pereira.devops@example.com
+- **LinkedIn**: [Carina Pereira DevOps](https://linkedin.com/in/carina-pereira-devops)
+
+---
+
+## Dados Históricos dos Testes
 
 Dados coletados durante o Laboratório:
 
