@@ -42,7 +42,7 @@ git push -u origin main
 git checkout feature/pri
 
 Write-Host ""
-Write-Host "✅ Migração concluída!" -ForegroundColor Green
+Write-Host "Migração concluída!" -ForegroundColor Green
 Write-Host ""
 Write-Host "Seu repositório está disponível em:" -ForegroundColor Cyan
 Write-Host "https://github.com/peddepri/appeks"

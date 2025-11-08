@@ -44,7 +44,7 @@ git push -u origin main
 git checkout feature/pri
 
 echo ""
-echo "✅ Migração concluída!"
+echo "Migração concluída!"
 echo ""
 echo "Seu repositório está disponível em:"
 echo "https://github.com/peddepri/appeks"
