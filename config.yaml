@@ -1,0 +1,83 @@
+# Configuração do Projeto EKS com Observabilidade
+# Este arquivo centraliza as configurações principais do projeto
+
+# Informações do Projeto
+project:
+  name: "ekspp"
+  description: "Cluster EKS com observabilidade completa usando Terraform"
+  version: "1.0.0"
+  maintainer: "DevOps Team"
+
+# Configurações AWS
+aws:
+  region: "us-east-1"
+  account_id: ""  # Será preenchido automaticamente
+  
+# Configurações do EKS
+eks:
+  cluster_name: "ekspp-cluster"
+  kubernetes_version: "1.28"
+  node_groups:
+    - name: "main"
+      instance_types: ["t3.medium"]
+      min_size: 2
+      max_size: 5
+      desired_size: 3
+
+# Configurações de Rede
+networking:
+  vpc_cidr: "10.0.0.0/16"
+  availability_zones: ["us-east-1a", "us-east-1b"]
+  
+# Configurações da Aplicação
+application:
+  name: "python-app"
+  namespace: "app"
+  image_repository: "dvps"
+  ports:
+    api: 8000
+    metrics: 7000
+  replicas: 2
+
+# Configurações de Observabilidade
+observability:
+  namespace: "observability"
+  prometheus:
+    retention: "15d"
+    storage: "20Gi"
+  grafana:
+    admin_password: "admin123"
+    storage: "10Gi"
+  alertmanager:
+    retention: "120h"
+    storage: "5Gi"
+
+# Configurações de CI/CD
+cicd:
+  github:
+    repository: "peddepri/appeks"
+    main_branch: "main"
+    feature_branch: "feature/pri"
+  
+# Tags padrão para recursos AWS
+default_tags:
+  Environment: "production"
+  Project: "ekspp"
+  Owner: "devops-team"
+  ManagedBy: "terraform"
+  
+# Configurações de Segurança
+security:
+  enable_pod_security_standards: true
+  enable_network_policies: true
+  enable_rbac: true
+
+# Monitoramento e Alertas
+monitoring:
+  alerts:
+    high_error_rate_threshold: 5  # percentual
+    high_latency_threshold: 1     # segundos
+    no_requests_duration: 10      # minutos
+  
+  metrics_retention: "15d"
+  log_retention: "7d"

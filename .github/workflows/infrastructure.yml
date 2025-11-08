@@ -1,0 +1,83 @@
+name: Deploy Infrastructure
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Terraform action'
+        required: true
+        default: 'plan'
+        type: choice
+        options:
+          - plan
+          - apply
+          - destroy
+
+env:
+  AWS_REGION: us-east-1
+  TF_VAR_project_name: ekspp
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v2
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: ${{ env.AWS_REGION }}
+    
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v2
+      with:
+        terraform_version: 1.5.7
+    
+    - name: Terraform Init
+      working-directory: ./iac_eks
+      run: terraform init
+    
+    - name: Terraform Validate
+      working-directory: ./iac_eks
+      run: terraform validate
+    
+    - name: Terraform Format Check
+      working-directory: ./iac_eks
+      run: terraform fmt -check -recursive
+      continue-on-error: true
+      
+    - name: Security Scan with Checkov
+      uses: bridgecrewio/checkov-action@master
+      with:
+        directory: ./iac_eks
+        framework: terraform
+        soft_fail: true
+    
+    - name: Terraform Plan
+      working-directory: ./iac_eks
+      run: terraform plan -out=tfplan
+    
+    - name: Terraform Apply
+      if: github.event.inputs.action == 'apply'
+      working-directory: ./iac_eks
+      run: terraform apply tfplan
+    
+    - name: Terraform Destroy
+      if: github.event.inputs.action == 'destroy'
+      working-directory: ./iac_eks
+      run: terraform destroy -auto-approve
+    
+    - name: Update kubeconfig
+      if: github.event.inputs.action == 'apply'
+      run: |
+        aws eks update-kubeconfig --name ekspp-cluster --region $AWS_REGION
+        
+    - name: Verify cluster
+      if: github.event.inputs.action == 'apply'
+      run: |
+        kubectl get nodes
+        kubectl get namespaces

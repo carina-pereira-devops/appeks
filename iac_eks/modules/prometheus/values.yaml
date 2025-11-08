@@ -1,0 +1,357 @@
+# Configurações do Prometheus Stack (Prometheus + Grafana + AlertManager)
+
+prometheus:
+  prometheusSpec:
+    # Configurações de armazenamento
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp2
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 20Gi
+    
+    # Configurações de retenção e recursos
+    retention: 15d
+    retentionSize: 15GB
+    
+    resources:
+      requests:
+        memory: 512Mi
+        cpu: 100m
+      limits:
+        memory: 2Gi
+        cpu: 1000m
+    
+    # Configuração de coleta de métricas
+    scrapeInterval: 30s
+    evaluationInterval: 30s
+    
+    # Configurações de service discovery para aplicação Python
+    additionalScrapeConfigs:
+      - job_name: 'python-app'
+        scrape_interval: 15s
+        metrics_path: '/metrics'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names:
+                - app
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: true
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_port]
+            action: replace
+            target_label: __address__
+            regex: (.+)
+            replacement: ${__meta_kubernetes_pod_ip}:${1}
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: instance
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            target_label: app
+      
+      # Job para métricas de services
+      - job_name: 'python-app-service'
+        scrape_interval: 30s
+        kubernetes_sd_configs:
+          - role: service
+            namespaces:
+              names:
+                - app
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_annotation_prometheus_io_scrape]
+            action: keep
+            regex: true
+          - source_labels: [__meta_kubernetes_service_annotation_prometheus_io_port]
+            action: replace
+            target_label: __address__
+            regex: (.+)
+            replacement: ${__meta_kubernetes_service_name}.${__meta_kubernetes_namespace}.svc.cluster.local:${1}
+          - source_labels: [__meta_kubernetes_service_name]
+            target_label: service
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+
+grafana:
+  enabled: true
+  adminPassword: "admin123"
+  
+  # Configurações de recursos
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 100m
+    limits:
+      memory: 512Mi
+      cpu: 500m
+  
+  # Persistência de dados
+  persistence:
+    enabled: true
+    storageClassName: gp2
+    size: 10Gi
+    accessModes:
+      - ReadWriteOnce
+  
+  # Configurações de segurança
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 472
+    fsGroup: 472
+  
+  # Configurações do Grafana
+  grafana.ini:
+    server:
+      root_url: "/"
+      serve_from_sub_path: false
+    security:
+      admin_password: admin123
+      allow_embedding: true
+    auth.anonymous:
+      enabled: false
+    alerting:
+      enabled: true
+    unified_alerting:
+      enabled: true
+  
+  # Dashboards pré-configurados
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+      - name: 'default'
+        orgId: 1
+        folder: 'General'
+        type: file
+        disableDeletion: false
+        editable: true
+        updateIntervalSeconds: 10
+        options:
+          path: /var/lib/grafana/dashboards/default
+
+  dashboards:
+    default:
+      # Dashboard customizado para aplicação Python
+      python-app-dashboard:
+        url: https://raw.githubusercontent.com/peddepri/appeks/main/grafana/python-app-dashboard.json
+        datasource: Prometheus
+      
+      # Dashboard para métricas do Kubernetes
+      kubernetes-cluster:
+        gnetId: 15757
+        revision: 1
+        datasource: Prometheus
+      
+      # Dashboard para métricas dos nodes
+      node-exporter:
+        gnetId: 1860
+        revision: 31
+        datasource: Prometheus
+      
+      # Dashboard para métricas de pods
+      kubernetes-pods:
+        gnetId: 6417
+        revision: 1
+        datasource: Prometheus
+
+  # Datasources
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+      - name: Prometheus
+        type: prometheus
+        url: http://prometheus-stack-kube-prom-prometheus:9090
+        access: proxy
+        isDefault: true
+        jsonData:
+          httpMethod: POST
+          timeInterval: "30s"
+        editable: true
+
+alertmanager:
+  enabled: true
+  
+  # Configurações de recursos
+  alertmanagerSpec:
+    resources:
+      requests:
+        memory: 128Mi
+        cpu: 50m
+      limits:
+        memory: 256Mi
+        cpu: 200m
+    
+    # Armazenamento
+    storage:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp2
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 5Gi
+    
+    # Retenção de alertas
+    retention: 120h
+  
+  # Configuração de alertas
+  config:
+    global:
+      smtp_smarthost: 'localhost:587'
+      smtp_from: 'alertmanager@eks-cluster.local'
+      resolve_timeout: 5m
+    
+    templates:
+      - '/etc/alertmanager/config/*.tmpl'
+    
+    route:
+      group_by: ['alertname', 'cluster', 'service']
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+      receiver: 'default-receiver'
+      routes:
+      - match:
+          severity: critical
+        receiver: 'critical-alerts'
+        group_wait: 10s
+        repeat_interval: 30m
+      - match:
+          severity: warning
+        receiver: 'warning-alerts'
+        repeat_interval: 2h
+    
+    receivers:
+    - name: 'default-receiver'
+      webhook_configs:
+      - url: 'http://localhost:9093/api/v1/alerts'
+        send_resolved: true
+    
+    - name: 'critical-alerts'
+      webhook_configs:
+      - url: 'http://localhost:9093/api/v1/alerts'
+        send_resolved: true
+        title: 'CRÍTICO: {{ .GroupLabels.alertname }}'
+        text: |
+          {{ range .Alerts }}
+          Alerta: {{ .Annotations.summary }}
+          Descrição: {{ .Annotations.description }}
+          {{ end }}
+    
+    - name: 'warning-alerts'
+      webhook_configs:
+      - url: 'http://localhost:9093/api/v1/alerts'
+        send_resolved: true
+        title: 'AVISO: {{ .GroupLabels.alertname }}'
+
+# Node Exporter para métricas dos nodes
+nodeExporter:
+  enabled: true
+
+# kube-state-metrics para métricas do Kubernetes
+kubeStateMetrics:
+  enabled: true
+
+# Prometheus Operator
+prometheusOperator:
+  enabled: true
+  
+  resources:
+    requests:
+      memory: 128Mi
+      cpu: 50m
+    limits:
+      memory: 256Mi
+      cpu: 200m
+
+# Regras de alerta customizadas
+additionalPrometheusRulesMap:
+  python-app-alerts:
+    groups:
+    - name: python-app.rules
+      rules:
+      - alert: PythonAppHighErrorRate
+        expr: |
+          (
+            rate(app_requests_total{status!="200"}[5m]) /
+            rate(app_requests_total[5m])
+          ) * 100 > 5
+        for: 2m
+        labels:
+          severity: warning
+          service: python-app
+        annotations:
+          summary: "Alta taxa de erro na aplicação Python"
+          description: "A aplicação Python está com taxa de erro de {{ $value }}% nos últimos 5 minutos"
+      
+      - alert: PythonAppHighLatency
+        expr: histogram_quantile(0.95, rate(app_request_duration_seconds_bucket[5m])) > 1
+        for: 3m
+        labels:
+          severity: warning
+          service: python-app
+        annotations:
+          summary: "Alta latência na aplicação Python"
+          description: "95% das requisições estão demorando mais de 1 segundo ({{ $value }}s)"
+      
+      - alert: PythonAppDown
+        expr: up{job="python-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: python-app
+        annotations:
+          summary: "Aplicação Python indisponível"
+          description: "A aplicação Python está fora do ar há mais de 1 minuto"
+      
+      - alert: PythonAppNoRequests
+        expr: rate(app_requests_total[10m]) == 0
+        for: 5m
+        labels:
+          severity: warning
+          service: python-app
+        annotations:
+          summary: "Aplicação Python sem requisições"
+          description: "A aplicação Python não recebeu requisições nos últimos 10 minutos"
+    
+    - name: kubernetes.rules
+      rules:
+      - alert: KubernetesNodeNotReady
+        expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Node Kubernetes não está pronto"
+          description: "O node {{ $labels.node }} não está no estado Ready há mais de 5 minutos"
+      
+      - alert: KubernetesPodCrashLooping
+        expr: rate(kube_pod_container_status_restarts_total[15m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pod em loop de reinicialização"
+          description: "O pod {{ $labels.pod }} no namespace {{ $labels.namespace }} está reiniciando frequentemente"
+      
+      - alert: KubernetesHighMemoryUsage
+        expr: |
+          (
+            sum(container_memory_working_set_bytes{container!="POD",container!=""}) by (pod,namespace) /
+            sum(container_spec_memory_limit_bytes{container!="POD",container!=""}) by (pod,namespace)
+          ) * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Alto uso de memória no pod"
+          description: "O pod {{ $labels.pod }} está usando {{ $value }}% da memória disponível"

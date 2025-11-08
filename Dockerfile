@@ -1,10 +1,10 @@
 # Selecionando SO para aplicação com atualizações, desabilitando configurações com interatividade
 FROM ubuntu:20.04
 ARG DEBIAN_FRONTEND=noninteractive
-RUN apt-get update && apt-get install -y python3.9 python3.9-dev pip
+RUN apt-get update && apt-get install -y python3.9 python3.9-dev pip curl
 
 # Configurando diretório atual para o diretório /app a ser executado no container
-COPY ./app /app
+COPY ./codigo_fonte /app
 
 # Instalando dependências
 COPY requirements.txt /tmp/requirements.txt
@@ -16,6 +16,10 @@ EXPOSE 8000
 # Expondo porta para a coleta de métricas da aplicação
 EXPOSE 7000
 
+# Criando usuário não-root para segurança
+RUN useradd -r -u 1000 appuser && chown -R appuser:appuser /app
+USER appuser
+
 # Comando de Inicialização
 WORKDIR /app
-CMD cd /app;  python3 api.py 
+CMD ["python3", "api.py"] 

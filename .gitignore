@@ -1,22 +1,61 @@
-# O próprio arquivo do Git
-.gitignore
-
-# VScode
-.vscode
-
-# Diretórios locais do Terraform
-**/.terraform/*
-.terraform.lock.hcl
-
-# Arquivos de estado
+# Terraform
 *.tfstate
 *.tfstate.*
+**/.terraform/*
+.terraform.lock.hcl
+tfplan
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Application specific
+endpoints.txt
+*.log
+
+# Secrets (keep terraform.tfvars for this demo)
+# terraform.tfvars
+
+# Temporary files
+*.tmp
+*.bak
 *.pdf
 
-# Variáveis (necessário para esse laboratório)
-# *.tfvars
-
-# Arquivos diversos
+# Override files
 crash.log
 override.tf
 override.tf.json
